@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Школьные номинации</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --card: #161616;
+    --border: #2a2a2a;
+    --text: #ffffff;
+    --muted: #9ca3af;
+    --orange: #ff5c00;
+    --orange-dark: #e04f00;
+    --orange-glow: rgba(255, 92, 0, 0.35);
+    --gold: #fbbf24;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --radius: 14px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(180deg, #141414 0%, #0a0a0a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.6rem 1rem 1.2rem;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff 0%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.25rem;
+  }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.5rem 1.15rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  nav button:hover { border-color: var(--orange); color: #fff; }
+  nav button.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+    box-shadow: 0 0 20px var(--orange-glow);
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  h2 { font-size: 1.45rem; margin-bottom: 1.2rem; font-weight: 700; color: #fff; }
+  .info-banner {
+    background: rgba(255, 92, 0, 0.08);
+    border: 1px solid rgba(255, 92, 0, 0.25);
+    color: #ffb380;
+    padding: 0.9rem 1.1rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+  .noms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.4rem;
+  }
+  .nom-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .nom-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 92, 0, 0.4);
+    box-shadow: 0 0 30px rgba(255, 92, 0, 0.12);
+  }
+  .nom-header {
+    background: linear-gradient(90deg, #1a1a1a, #221a14);
+    border-bottom: 1px solid var(--border);
+    color: #fff;
+    padding: 1rem 1.15rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nom-header .count { font-size: 0.8rem; color: var(--orange); font-weight: 600; }
+  .nominees { padding: 0.9rem; }
+  .nominee {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.85rem;
+    border-radius: 12px;
+    background: var(--bg2);
+    border: 1px solid transparent;
+    margin-bottom: 0.65rem;
+  }
+  .nominee:last-child { margin-bottom: 0; }
+  .nominee.leader {
+    background: linear-gradient(135deg, rgba(255, 92, 0, 0.15), rgba(251, 191, 36, 0.08));
+    border-color: rgba(255, 92, 0, 0.45);
+  }
+  .nominee-avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), #ff8c00);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem; flex-shrink: 0;
+  }
+  .nominee-info { flex: 1; min-width: 0; }
+  .nominee-name { font-weight: 700; font-size: 0.95rem; }
+  .nominee-class { font-size: 0.8rem; color: var(--muted); }
+  .nominee-desc { font-size: 0.85rem; color: #b0b0b0; margin-top: 0.2rem; }
+  .vote-block { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+  .vote-count { font-weight: 800; font-size: 1.15rem; color: var(--orange); }
+  .vote-btn {
+    background: var(--orange); color: #fff; border: none; border-radius: 8px;
+    padding: 0.35rem 0.7rem; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .vote-btn:hover:not(:disabled) { background: var(--orange-dark); box-shadow: 0 0 16px var(--orange-glow); }
+  .vote-btn:disabled { background: #333; color: #777; cursor: not-allowed; }
+  .vote-btn.voted { background: var(--success); }
+  .empty-slot {
+    text-align: center; padding: 1rem; color: var(--muted); font-size: 0.9rem;
+    border: 1px dashed var(--border); border-radius: 12px; margin-bottom: 0.5rem;
+  }
+  .form-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.8rem; max-width: 560px; margin: 0 auto;
+  }
+  .form-group { margin-bottom: 1.15rem; }
+  label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.9rem; color: #ddd; }
+  input, select, textarea {
+    width: 100%; padding: 0.75rem 0.95rem; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 0.95rem; background: var(--bg2); color: #fff;
+    transition: border 0.2s, box-shadow 0.2s; font-family: inherit;
+  }
+  input::placeholder, textarea::placeholder { color: #666; }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-glow);
+  }
+  select option { background: #1a1a1a; color: #fff; }
+  textarea { resize: vertical; min-height: 100px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    padding: 0.75rem 1.5rem; border: none; border-radius: 10px;
+    font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--orange-dark); box-shadow: 0 0 20px var(--orange-glow); }
+  .btn-secondary { background: #2a2a2a; color: #ddd; border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #333; color: #fff; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+  .admin-login { max-width: 360px; margin: 2rem auto; text-align: center; }
+  .admin-login input { margin-bottom: 1rem; }
+  .admin-panel { display: none; }
+  .admin-panel.visible { display: block; }
+  .admin-toolbar { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1.5rem; align-items: center; }
+  .admin-table {
+    width: 100%; border-collapse: collapse; background: var(--card);
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 2rem;
+  }
+  .admin-table th, .admin-table td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+  .admin-table th { background: #1a1a1a; font-weight: 700; font-size: 0.85rem; color: var(--muted); }
+  .admin-table tr:last-child td { border-bottom: none; }
+  .admin-table td { color: #ddd; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .badge-pending { background: rgba(251, 191, 36, 0.15); color: var(--gold); }
+  .badge-approved { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+    align-items: center; justify-content: center; z-index: 200; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.5rem; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin-bottom: 1rem; color: #fff; }
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1f1f1f;
+    border: 1px solid var(--border); color: white; padding: 0.9rem 1.3rem;
+    border-radius: 10px; box-shadow: var(--shadow); opacity: 0; transform: translateY(20px);
+    transition: all 0.3s; z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  footer { text-align: center; padding: 1.5rem; color: #555; font-size: 0.85rem; border-top: 1px solid var(--border); }
+  .status-bar {
+    text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem;
+  }
+  .status-bar.online { color: var(--success); }
+  .status-bar.offline { color: var(--danger); }
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.45rem; }
+    .noms-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ШКОЛЬНЫЕ НОМИНАЦИИ</h1>
+  <p>Ученик года · Ученица года · Отличник · Активист и другие</p>
+  <nav>
+    <button class="nav-btn active" data-section="noms">Номинации и голосование</button>
+    <button class="nav-btn" data-section="suggest">Предложить номинанта</button>
+    <button class="nav-btn" data-section="admin">Админ-панель</button>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="status-bar" id="statusBar">Подключение к базе...</div>
+
+  <section id="noms" class="section active">
+    <h2>Номинации и голосование</h2>
+    <div class="info-banner">
+      Голоса общие для всех устройств. Можно проголосовать <strong>1 раз за каждого номинанта</strong> с одного браузера.
+      Лидер номинации подсвечивается оранжевым.
+    </div>
+    <div class="noms-grid" id="nomsGrid"></div>
+  </section>
+
+  <section id="suggest" class="section">
+    <h2>Предложить номинанта</h2>
+    <div class="form-card">
+      <form id="suggestForm">
+        <div class="form-group">
+          <label>ФИО номинанта *</label>
+          <input type="text" id="sugName" required placeholder="Иванов Иван Иванович">
+        </div>
+        <div class="form-group">
+          <label>Класс *</label>
+          <input type="text" id="sugClass" required placeholder="10А">
+        </div>
+        <div class="form-group">
+          <label>Номинация *</label>
+          <select id="sugNom" required></select>
+        </div>
+        <div class="form-group">
+          <label>Почему именно он/она? *</label>
+          <textarea id="sugReason" required placeholder="Опишите достижения и качества..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Ваше имя (необязательно)</label>
+          <input type="text" id="sugAuthor" placeholder="Как вас зовут">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Отправить предложение</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="admin" class="section">
+    <div class="admin-login" id="adminLogin">
+      <h2>Вход в админ-панель</h2>
+      <input type="password" id="adminPass" placeholder="Пароль" autocomplete="current-password">
+      <button class="btn btn-primary" onclick="loginAdmin()" style="width:100%">Войти</button>
+    </div>
+    <div class="admin-panel" id="adminPanel">
+      <div class="admin-toolbar">
+        <h2 style="margin:0">Админ-панель</h2>
+        <button class="btn btn-secondary btn-sm" onclick="logoutAdmin()">Выйти</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddNomineeModal()">+ Добавить номинанта</button>
+        <button class="btn btn-secondary btn-sm" onclick="openAddNomModal()">+ Новая номинация</button>
+        <button class="btn btn-danger btn-sm" onclick="resetAllVotes()">Сбросить все голоса</button>
+      </div>
+      <h3 style="margin-bottom:0.8rem;color:#ddd">Номинанты по номинациям</h3>
+      <div id="adminNomsList"></div>
+      <h3 style="margin:1.8rem 0 0.8rem;color:#ddd">Предложения от пользователей</h3>
+      <div id="suggestionsList"></div>
+    </div>
+  </section>
+</div>
+
+<footer>Школьные номинации · Общая база данных</footer>
+
+<div class="modal-overlay" id="nomineeModal">
+  <div class="modal">
+    <h3 id="nomineeModalTitle">Добавить номинанта</h3>
+    <form id="nomineeForm">
+      <input type="hidden" id="editNomineeId">
+      <div class="form-group">
+        <label>Номинация *</label>
+        <select id="nomSelect" required></select>
+      </div>
+      <div class="form-group">
+        <label>ФИО *</label>
+        <input type="text" id="nomName" required>
+      </div>
+      <div class="form-group">
+        <label>Класс *</label>
+        <input type="text" id="nomClass" required>
+      </div>
+      <div class="form-group">
+        <label>Краткое описание / достижения</label>
+        <textarea id="nomDesc" placeholder="По желанию"></textarea>
+      </div>
+      <div style="display:flex;gap:0.6rem;justify-content:flex-end;margin-top:1rem">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('nomineeModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="nomModal">
+  <div class="modal">
+    <h3>Новая номинация</h3>
+    <form id="newNomForm">
+      <div class="form-group">
+        <label>Название номинации *</label>
+        <input type="text" id="newNomTitle" required placeholder="Например: Лидер года">
+      </div>
+      <div style="display:flex;gap:0.6rem;justify-content:flex-end">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('nomModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary">Создать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCqrgQI609Dk4VeYbQ2-4qj1vWLe_Os8_A",
+  authDomain: "school-noms.firebaseapp.com",
+  databaseURL: "https://school-noms-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "school-noms",
+  storageBucket: "school-noms.firebasestorage.app",
+  messagingSenderId: "818720273094",
+  appId: "1:818720273094:web:4b0ffa6c2572af03011dc7",
+  measurementId: "G-FF132KHHP7"
+};
+
+const ADMIN_PASSWORD = '123321';
+
+const DEFAULT_NOMS = [
+  { id: 'n1', title: 'Ученик года' },
+  { id: 'n2', title: 'Ученица года' },
+  { id: 'n3', title: 'Отличник года' },
+  { id: 'n4', title: 'Активист года' },
+  { id: 'n5', title: 'Творческая личность года' },
+  { id: 'n6', title: 'Спортсмен года' }
+];
+
+let db = null;
+let data = { nominations: DEFAULT_NOMS, nominees: [], suggestions: [] };
+let isAdmin = sessionStorage.getItem('schoolNomsAdmin') === '1';
+let firebaseReady = false;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  firebaseReady = true;
+  document.getElementById('statusBar').textContent = '● Онлайн — общая база подключена';
+  document.getElementById('statusBar').className = 'status-bar online';
+
+  db.ref('schoolNoms').on('value', (snap) => {
+    const val = snap.val();
+    if (val) {
+      data = {
+        nominations: val.nominations || DEFAULT_NOMS,
+        nominees: val.nominees || [],
+        suggestions: val.suggestions || []
+      };
+    } else {
+      saveData(data);
+    }
+    renderNoms();
+    fillNomSelects();
+    if (isAdmin) {
+      renderAdminNoms();
+      renderSuggestions();
+    }
+  });
+} catch (e) {
+  console.error(e);
+  document.getElementById('statusBar').textContent = 'Ошибка подключения к Firebase';
+  document.getElementById('statusBar').className = 'status-bar offline';
+  const raw = localStorage.getItem('schoolNomsData');
+  if (raw) data = JSON.parse(raw);
+}
+
+function saveData(d) {
+  data = d;
+  if (firebaseReady && db) {
+    db.ref('schoolNoms').set(d).catch(err => {
+      console.error(err);
+      showToast('Ошибка сохранения в облако');
+    });
+  } else {
+    localStorage.setItem('schoolNomsData', JSON.stringify(d));
+  }
+}
+
+function getVotedSet() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem('schoolNomsVoted') || '[]'));
+  } catch { return new Set(); }
+}
+function saveVotedSet(set) {
+  localStorage.setItem('schoolNomsVoted', JSON.stringify([...set]));
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.section).classList.add('active');
+    if (btn.dataset.section === 'admin') updateAdminView();
+    if (btn.dataset.section === 'noms') renderNoms();
+  });
+});
+
+function getInitials(name) {
+  return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+}
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderNoms() {
+  const grid = document.getElementById('nomsGrid');
+  grid.innerHTML = '';
+  const voted = getVotedSet();
+
+  data.nominations.forEach(nom => {
+    let nominees = (data.nominees || []).filter(n => n.nominationId === nom.id).slice(0, 4);
+    nominees = [...nominees].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+    const maxVotes = nominees.length ? Math.max(...nominees.map(n => n.votes || 0)) : 0;
+
+    const card = document.createElement('div');
+    card.className = 'nom-card';
+    let body = '';
+    if (nominees.length === 0) {
+      body = '<div class="empty-slot">Пока нет номинантов</div>';
+    } else {
+      nominees.forEach(n => {
+        const isLeader = maxVotes > 0 && (n.votes || 0) === maxVotes;
+        const alreadyVoted = voted.has(n.id);
+        body += `
+          <div class="nominee ${isLeader ? 'leader' : ''}">
+            <div class="nominee-avatar">${getInitials(n.name)}</div>
+            <div class="nominee-info">
+              <div class="nominee-name">${escapeHtml(n.name)}${isLeader ? ' 👑' : ''}</div>
+              <div class="nominee-class">${escapeHtml(n.class)}</div>
+              ${n.desc ? `<div class="nominee-desc">${escapeHtml(n.desc)}</div>` : ''}
+            </div>
+            <div class="vote-block">
+              <div class="vote-count">${n.votes || 0}</div>
+              <button class="vote-btn ${alreadyVoted ? 'voted' : ''}" ${alreadyVoted ? 'disabled' : ''} onclick="voteFor('${n.id}')">
+                ${alreadyVoted ? '✓ Голос' : 'Голос'}
+              </button>
+            </div>
+          </div>`;
+      });
+      if (nominees.length < 4) body += `<div class="empty-slot">Свободных мест: ${4 - nominees.length}</div>`;
+    }
+    card.innerHTML = `
+      <div class="nom-header">
+        <span>${escapeHtml(nom.title)}</span>
+        <span class="count">${nominees.length}/4</span>
+      </div>
+      <div class="nominees">${body}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function voteFor(nomineeId) {
+  const voted = getVotedSet();
+  if (voted.has(nomineeId)) {
+    showToast('Вы уже голосовали за этого номинанта');
+    return;
+  }
+  const n = data.nominees.find(x => x.id === nomineeId);
+  if (!n) return;
+  n.votes = (n.votes || 0) + 1;
+  voted.add(nomineeId);
+  saveVotedSet(voted);
+  saveData(data);
+  showToast('Голос учтён!');
+}
+
+function fillNomSelects() {
+  const opts = data.nominations.map(n => `<option value="${n.id}">${escapeHtml(n.title)}</option>`).join('');
+  document.getElementById('sugNom').innerHTML = opts;
+  document.getElementById('nomSelect').innerHTML = opts;
+}
+
+document.getElementById('suggestForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const suggestion = {
+    id: 's' + Date.now(),
+    name: document.getElementById('sugName').value.trim(),
+    class: document.getElementById('sugClass').value.trim(),
+    nominationId: document.getElementById('sugNom').value,
+    reason: document.getElementById('sugReason').value.trim(),
+    author: document.getElementById('sugAuthor').value.trim() || 'Аноним',
+    date: new Date().toLocaleString('ru-RU'),
+    status: 'pending'
+  };
+  data.suggestions = data.suggestions || [];
+  data.suggestions.unshift(suggestion);
+  saveData(data);
+  e.target.reset();
+  showToast('Предложение отправлено!');
+});
+
+function loginAdmin() {
+  if (document.getElementById('adminPass').value === ADMIN_PASSWORD) {
+    isAdmin = true;
+    sessionStorage.setItem('schoolNomsAdmin', '1');
+    updateAdminView();
+    showToast('Вход выполнен');
+  } else showToast('Неверный пароль');
+}
+function logoutAdmin() {
+  isAdmin = false;
+  sessionStorage.removeItem('schoolNomsAdmin');
+  updateAdminView();
+}
+function updateAdminView() {
+  document.getElementById('adminLogin').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('adminPanel').classList.toggle('visible', isAdmin);
+  if (isAdmin) { renderAdminNoms(); renderSuggestions(); }
+}
+
+function renderAdminNoms() {
+  const container = document.getElementById('adminNomsList');
+  container.innerHTML = '';
+  data.nominations.forEach(nom => {
+    const nominees = (data.nominees || []).filter(n => n.nominationId === nom.id)
+      .sort((a, b) => (b.votes || 0) - (a.votes || 0));
+    const block = document.createElement('div');
+    block.style.marginBottom = '1.5rem';
+    let rows = nominees.map(n => `
+      <tr>
+        <td>${escapeHtml(n.name)}</td>
+        <td>${escapeHtml(n.class)}</td>
+        <td><strong style="color:var(--orange)">${n.votes || 0}</strong></td>
+        <td>${escapeHtml(n.desc || '—')}</td>
+        <td>
+          <button class="btn btn-secondary btn-sm" onclick="editNominee('${n.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteNominee('${n.id}')">🗑</button>
+        </td>
+      </tr>`).join('');
+    if (!rows) rows = '<tr><td colspan="5" style="color:var(--muted)">Нет номинантов</td></tr>';
+    block.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+        <strong style="color:#fff">${escapeHtml(nom.title)}</strong>
+        <span style="font-size:0.85rem;color:var(--muted)">${nominees.length}/4</span>
+      </div>
+      <table class="admin-table">
+        <thead><tr><th>ФИО</th><th>Класс</th><th>Голоса</th><th>Описание</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${nominees.length < 4 ? `<button class="btn btn-primary btn-sm" onclick="openAddNomineeModal('${nom.id}')">+ Добавить в эту номинацию</button>` : '<span style="color:var(--muted);font-size:0.85rem">Лимит 4 номинанта</span>'}`;
+    container.appendChild(block);
+  });
+}
+
+function renderSuggestions() {
+  const container = document.getElementById('suggestionsList');
+  if (!data.suggestions || data.suggestions.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted)">Пока нет предложений</p>';
+    return;
+  }
+  let html = `<table class="admin-table"><thead><tr>
+    <th>ФИО</th><th>Класс</th><th>Номинация</th><th>Причина</th><th>От</th><th>Статус</th><th></th>
+  </tr></thead><tbody>`;
+  data.suggestions.forEach(s => {
+    const nomTitle = data.nominations.find(n => n.id === s.nominationId)?.title || '—';
+    const statusBadge = s.status === 'pending'
+      ? '<span class="badge badge-pending">На рассмотрении</span>'
+      : '<span class="badge badge-approved">Добавлен</span>';
+    html += `<tr>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.class)}</td>
+      <td>${escapeHtml(nomTitle)}</td>
+      <td style="max-width:180px;font-size:0.85rem">${escapeHtml(s.reason)}</td>
+      <td>${escapeHtml(s.author)}<br><small style="color:var(--muted)">${s.date}</small></td>
+      <td>${statusBadge}</td>
+      <td>${s.status === 'pending' ? `
+        <button class="btn btn-success btn-sm" onclick="approveSuggestion('${s.id}')">✓</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectSuggestion('${s.id}')">✕</button>` : ''}
+      </td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function openAddNomineeModal(preselectId) {
+  document.getElementById('nomineeModalTitle').textContent = 'Добавить номинанта';
+  document.getElementById('editNomineeId').value = '';
+  document.getElementById('nomineeForm').reset();
+  fillNomSelects();
+  if (preselectId) document.getElementById('nomSelect').value = preselectId;
+  document.getElementById('nomineeModal').classList.add('open');
+}
+function editNominee(id) {
+  const n = data.nominees.find(x => x.id === id);
+  if (!n) return;
+  document.getElementById('nomineeModalTitle').textContent = 'Редактировать номинанта';
+  document.getElementById('editNomineeId').value = id;
+  fillNomSelects();
+  document.getElementById('nomSelect').value = n.nominationId;
+  document.getElementById('nomName').value = n.name;
+  document.getElementById('nomClass').value = n.class;
+  document.getElementById('nomDesc').value = n.desc || '';
+  document.getElementById('nomineeModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.getElementById('nomineeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const editId = document.getElementById('editNomineeId').value;
+  const nominationId = document.getElementById('nomSelect').value;
+  const name = document.getElementById('nomName').value.trim();
+  const cls = document.getElementById('nomClass').value.trim();
+  const desc = document.getElementById('nomDesc').value.trim();
+  if (editId) {
+    const n = data.nominees.find(x => x.id === editId);
+    if (n) { n.nominationId = nominationId; n.name = name; n.class = cls; n.desc = desc; }
+  } else {
+    const count = data.nominees.filter(n => n.nominationId === nominationId).length;
+    if (count >= 4) { showToast('В этой номинации уже 4 номинанта'); return; }
+    data.nominees.push({ id: 'm' + Date.now(), nominationId, name, class: cls, desc, votes: 0 });
+  }
+  saveData(data);
+  closeModal('nomineeModal');
+  showToast('Сохранено');
+});
+
+function deleteNominee(id) {
+  if (!confirm('Удалить номинанта?')) return;
+  data.nominees = data.nominees.filter(n => n.id !== id);
+  saveData(data);
+  showToast('Удалено');
+}
+
+function openAddNomModal() {
+  document.getElementById('newNomForm').reset();
+  document.getElementById('nomModal').classList.add('open');
+}
+document.getElementById('newNomForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = document.getElementById('newNomTitle').value.trim();
+  data.nominations.push({ id: 'n' + Date.now(), title });
+  saveData(data);
+  closeModal('nomModal');
+  showToast('Номинация создана');
+});
+
+function approveSuggestion(id) {
+  const s = data.suggestions.find(x => x.id === id);
+  if (!s) return;
+  const count = data.nominees.filter(n => n.nominationId === s.nominationId).length;
+  if (count >= 4) { showToast('В номинации уже 4 человека'); return; }
+  data.nominees.push({ id: 'm' + Date.now(), nominationId: s.nominationId, name: s.name, class: s.class, desc: s.reason, votes: 0 });
+  s.status = 'approved';
+  saveData(data);
+  showToast('Номинант добавлен');
+}
+function rejectSuggestion(id) {
+  if (!confirm('Отклонить и удалить предложение?')) return;
+  data.suggestions = data.suggestions.filter(s => s.id !== id);
+  saveData(data);
+  showToast('Предложение удалено');
+}
+function resetAllVotes() {
+  if (!confirm('Сбросить все голоса?')) return;
+  data.nominees.forEach(n => n.votes = 0);
+  localStorage.removeItem('schoolNomsVoted');
+  saveData(data);
+  showToast('Все голоса сброшены');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+fillNomSelects();
+renderNoms();
+updateAdminView();
+</script>
+</body>
+</html>
